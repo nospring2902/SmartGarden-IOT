@@ -1,0 +1,519 @@
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@400;700&display=swap" />
+
+<!-- the main page (dashboard)-->
+<div class="relative flex flex-col bg-customGrey h-full w-full">
+
+    <!-- Plant list && Time + Location -->
+    <div class="flex p-2 gap-2 w-full h-[32%]">
+
+        <!-- List of all the plants -->
+        <div class="p-2 bg-darkGrey rounded-md flex flex-col h-full w-[65%]">
+
+            <!-- Title -->
+            <div class="p-2 h-[10%] flex justify-center items-center">
+                <span class="text-lightGreen font-bold text-xl">My plants to monitor </span>
+                <span (click)="openCreatePlantComponent()" class="cursor-pointer material-symbols-outlined text-lime-500" style="font-size: 30px;" >
+                    add_box
+                </span>
+            </div>
+
+            <div class="p-1 h-[90%] flex justify-center items-center" *ngIf="allPlants.length === 0">
+                <span class="flex justify-center items-center text-darkGreen font-bold text-2xl">
+                    <span class="text-4xl material-symbols-outlined">
+                        notification_important
+                    </span>No plants available. Please create one.
+                </span>
+            </div>
+            <div *ngIf="allPlants.length !== 0" class="p-1 h-[90%] flex">
+                <div class="p-2 flex gap-1 overflow-x-auto overflow-y-hidden scrollbar-color">
+                    <mat-card (click)="selectPlant(plant)" [ngClass]="{ 'bg-lime-400 border-lime-800 font-mono': selectedPlant?.plant_name === plant.plant_name, 'bg-white border-none': selectedPlant?.plant_name !== plant.plant_name}" *ngFor="let plant of allPlants"  class="!border-2 w-32 cursor-pointer h-full flex flex-col items-center justify-center">
+                        <mat-card-header class="flex justify-center w-full">
+                            <mat-card-title class="flex">
+                                <span class="text-black flex justify-center items-center font-thin">{{plant.plant_name}}
+                                    <mat-icon (click)="onDeletePlant(plant.plant_name)" class="text-red-500 text-bg cursor-pointer hover:text-red-700">
+                                        delete
+                                    </mat-icon>
+                                </span>
+                               
+                            </mat-card-title>
+                        </mat-card-header>
+                        <div class="flex justify-center items-center h-[90%] ">
+                            <img mat-card-image 
+                                class="h-auto w-full max-w-[90%] max-h-[70%] object-contain"
+                                [src]="'/assets/images/plants/' + plant.plant_name.toLowerCase() + '.png'" 
+                                [alt]="plant">
+                        </div>
+                        <!--mat-card-content>
+                        <p>
+                            This is an image of a tomato.
+                        </p>
+                        </mat-card-content-->
+                    </mat-card>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Time && Location -->
+        <div class="bg-lightGreen flex justify-center items-center rounded-md h-full w-[35%]" >
+            <!-- Location && Date-->
+            
+            <div class="flex w-[50%] flex-col justify-center items-center gap-6">
+                <div class="w-full flex gap-3 justify-center items-center">
+                    <span class="flex justify-center items-center">
+                        <mat-icon class="text-lime-800">location_on</mat-icon>
+                        Hanoi 
+                    </span>
+
+                    <span *ngIf="isDay()" class="text-yellow-300 material-symbols-outlined">
+                        light_mode
+                    </span>
+                    <span *ngIf="isNight()" class="text-gray-200 material-symbols-outlined">
+                        bedtime
+                    </span>
+                </div>
+
+
+                <!-- Today's date -->
+                <div class="w-full flex justify-center items-center">
+                    <span class="w-[90%] flex gap-1 justify-center items-center">
+                        <mat-icon class="text-lime-800 left-0 w-[10%]">today</mat-icon>
+                        <!--div *ngIf="currentDate === ''" class="w-full h-full">
+                            <mat-progress-bar  class="custom-progress-bar" mode="indeterminate"></mat-progress-bar>
+                        </div-->
+                        <div class="w-full flex">
+                            <mat-spinner *ngIf="formattedDate === ''" color="accent" diameter="20"></mat-spinner>
+                            <span *ngIf="formattedDate !== ''" class="flex w-full">{{formattedDate}}</span>
+                        </div>
+                    </span>
+                </div>
+
+                <div class="flex w-full ml-6 gap-4">
+                    <div class="flex justify-center items-center">
+                        <mat-icon class="text-lime-800">arrow_downward</mat-icon>
+                        <div class="w-[90%] flex">
+                            <mat-spinner *ngIf="weatherApiData.minTemperature === null" color="accent" diameter="20"></mat-spinner>
+                            <span *ngIf="weatherApiData.minTemperature !== null" class="flex w-full"><span class="font-bold">L </span> : {{weatherApiData.minTemperature}}°C</span>
+                        </div>
+                    </div>
+                    <div class="flex justify-center items-center">
+                        <mat-icon class="text-lime-800">arrow_upward</mat-icon>
+                        <div class="w-[90%] flex">
+                            <mat-spinner *ngIf="weatherApiData.maxTemperature === null" color="accent" diameter="20"></mat-spinner>
+                            <span *ngIf="weatherApiData.maxTemperature !== null" class="flex w-full"><span class="font-bold">H </span> : {{weatherApiData.maxTemperature}}°C</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hour -->
+            <div class="flex flex-col gap-1 justify-center items-center h-full w-[50%]">
+                <div class="flex justify-center items-center">
+                    <mat-spinner *ngIf="formattedTime === ''" color="accent" diameter="50"></mat-spinner>
+                    <span *ngIf="formattedTime !== ''" class="text-7xl">{{formattedTime}}</span>
+                </div>
+
+                <div [ngClass]="{'invisible': weatherApiData.description === null}" class="w-full mt-4 flex justify-center items-center">
+                    <mat-icon>rain</mat-icon>
+                    <span  *ngIf="weatherApiData.description !== null">{{weatherApiData.description}}</span>
+                </div>
+               
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Charts + tasks management -->
+    <div class="flex p-2 gap-2 w-full h-[68%]">
+
+        <div class="p-2 bg-darkGrey rounded-md flex justify-center items-center h-full w-[65%] bg-cover bg-center" style="background-image: url('/assets/images/dashboard.jpg');">
+            <div class="p-0 flex flex-col gap-2 justify-center items-center w-[85%] h-[93%]">
+                <!-- First row of 3 metrics-->
+                <div class="flex gap-2 h-[50%] w-[100%]">
+
+                    <!-- Temperature -->
+                    <div class="blur-box h-full w-full flex flex-col gap-2">
+                        <!-- Logo and metric name-->
+                        <div class="h-[20%] w-full flex">
+                            <div class="flex justify-center items-center">
+                                <span class="text-lime-500 text-5xl material-symbols-outlined" style="font-size: 40px;">
+                                    thermostat
+                                </span>
+                            </div>
+                            <div class="flex justify-center items-center">
+                                <span class="text-lg mt-0">Temperature</span>
+                            </div>
+                        </div>
+                        <div class="h-[50%] w-full p-2 flex justify-center items-center">
+                            <div *ngIf="backendData.temperature === null">
+                                <mat-spinner color="accent" diameter="50"></mat-spinner>
+                            </div>
+                            <span *ngIf="backendData.temperature !== null" class="text-7xl"><b>{{backendData.temperature}}</b>
+                            <span [ngClass]="{'text-red-600' : verifyTemperatureRange() === 'VH' || verifyTemperatureRange() === 'VL' , 'text-lime-500' : verifyTemperatureRange() !== 'VH' && verifyTemperatureRange() !== 'VL'}">°C</span></span>
+                        </div>
+                        <div *ngIf="verifyTemperatureRange() !== ''" class="h-[20%] w-full">
+                            <div *ngIf="verifyTemperatureRange() === 'N'" class="flex w-full text-sm font-bold justify-center items-center text-lime-500 ">
+                                <span class="material-symbols-outlined">
+                                    verified_user
+                                </span>
+                                <span>Normal temperature range</span>
+                            </div>
+                            <div *ngIf="verifyTemperatureRange() === 'VH'" class="font-bold flex justify-center items-center text-red-600 ">
+                                <span class="material-symbols-outlined">
+                                    error
+                                </span>
+                                <span>Temperature is very high</span>
+                            </div>
+                            <div *ngIf="verifyTemperatureRange() === 'VL'" class="font-bold flex justify-center items-center text-red-600 ">
+                                <span class="material-symbols-outlined">
+                                    error
+                                </span>
+                                <span>Temperature is very low</span>
+                            </div>
+                            <div *ngIf="verifyTemperatureRange() === 'L' || verifyTemperatureRange() === 'H'" class="font-bold w-full flex text-sm justify-center items-center text-orange-600 ">
+                                <span class="material-symbols-outlined">
+                                    report
+                                </span>
+                                <span class="w-full">Temperature slightly out of range</span>
+                            </div>
+                            <!--mat-progress-bar 
+                            [ngClass]="{
+                                'safe': verifyTemperatureRange() === 'N',
+                                'warning': verifyTemperatureRange() === 'L' || verifyTemperatureRange() === 'H' ,
+                                'danger': verifyTemperatureRange() === 'VH' || verifyTemperatureRange() === 'VL' 
+                              }"
+                             mode="determinate" [value]="100"></!--mat-progress-bar-->
+                        </div>
+                    </div>
+
+                    <!-- Humidity -->
+                    <div class="blur-box h-full w-full gap-2 flex flex-col">
+                        <!-- Logo and metric name-->
+                        <div class="h-[20%] w-full flex">
+                            <div class="flex justify-center items-center">
+                                <span class="text-lime-500 text-5xl material-symbols-outlined" style="font-size: 40px;">
+                                    humidity_percentage
+                                </span>
+                            </div>
+                            <div class="flex justify-center items-center">
+                                <span class="text-lg mt-0">Humidity</span>
+                            </div>
+                        </div>
+
+                        <div class="h-[50%] w-full p-2 flex justify-center items-center">
+                            <div *ngIf="backendData.humidity === null">
+                                <mat-spinner color="accent" diameter="50"></mat-spinner>
+                            </div>
+                            <span *ngIf="backendData.humidity !== null" class="text-7xl"><b>{{backendData.humidity}}</b>
+                                <span [ngClass]="{'text-red-600' : verifyHumidityRange() === 'VH' || verifyHumidityRange() === 'VL' , 'text-lime-500' : verifyHumidityRange() !== 'VH' && verifyHumidityRange() !== 'VL'}">%</span>
+                            </span>
+                        </div>
+
+                        <div *ngIf="verifyHumidityRange() !== ''" class="h-[20%] w-full">
+                            <div *ngIf="verifyHumidityRange() === 'N'" class="flex font-bold w-full text-sm justify-center items-center text-lime-500 ">
+                                <span class="material-symbols-outlined">
+                                    verified_user
+                                </span>
+                                <span>Normal humidity range</span>
+                            </div>
+                            <div *ngIf="verifyHumidityRange() === 'VH'" class=" w-full flex font-bold justify-center items-center text-red-600 ">
+                                <span class="material-symbols-outlined">
+                                    error
+                                </span>
+                                <span>humidity is very high</span>
+                            </div>
+                            <div *ngIf="verifyHumidityRange() === 'VL'" class="w-full flex font-bold justify-center items-center text-red-600 ">
+                                <span class="material-symbols-outlined">
+                                    error
+                                </span>
+                                <span>humidity is very low</span>
+                            </div>
+                            <div *ngIf="verifyHumidityRange() === 'L' || verifyHumidityRange() === 'H'" class="w-full font-bold flex text-sm justify-center items-center text-orange-600 ">
+                                <span class="material-symbols-outlined">
+                                    report
+                                </span>
+                                <span class="w-full">Humidity slightly out of range</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Valve control (0/1) -->
+                    <div class="blur-box h-full w-full flex flex-col gap-2">
+                        <!-- Logo and metric name-->
+                        <div class="h-[20%] w-full flex">
+                            <div class="flex justify-center items-center">
+                                <span class="text-lime-500 text-5xl material-symbols-outlined" style="font-size: 40px;">
+                                    valve
+                                </span>
+                            </div>
+                            <div class="flex justify-center items-center">
+                                <span class="text-lg mt-0">Valve</span>
+                            </div>
+                        </div>
+
+                        <div class="h-[50%] w-full p-2 flex justify-center items-center">
+                            <div *ngIf="deviceStates === null">
+                                <mat-spinner color="accent" diameter="50"></mat-spinner>
+                            </div>
+                            <span *ngIf="deviceStates !== null" class="text-6xl font-bold">
+                                {{ deviceStates.valve === 1 ? 'ON' : 'OFF' }}
+                            </span>
+                        </div>
+
+                        <div class="h-[20%] w-full flex justify-center items-center">
+                            <button
+                                mat-flat-button
+                                (click)="toggleValve()"
+                                [disabled]="deviceStates === null || valveUpdating"
+                                [ngClass]="{
+                                  'bg-lime-500': deviceStates?.valve === 0,
+                                  'bg-darkGreen': deviceStates?.valve === 1
+                                }"
+                                class="rounded-sm px-4"
+                            >
+                                <mat-spinner *ngIf="valveUpdating" color="accent" diameter="18"></mat-spinner>
+                                <span *ngIf="!valveUpdating">
+                                    {{ deviceStates?.valve === 1 ? 'Turn OFF' : 'Turn ON' }}
+                                </span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Second row of 3 metrics -->
+                <div class="flex gap-2 h-[50%] w-[100%]">
+
+                    <!-- Rain sensor (0/1) -->
+                    <div class="blur-box h-full w-full flex flex-col gap-2">
+                        <!-- Icon and metric name-->
+                        <div class="h-[20%] w-full">
+                            <!-- Icon -->
+                            <div class="flex">
+                                <div class="flex justify-center items-center">
+                                    <span class="text-lime-500 text-5xl material-symbols-outlined" style="font-size: 40px;">
+                                        rainy
+                                    </span>
+                                </div>
+                                <div class="flex justify-center items-center">
+                                    <span class="text-lg mt-0">Rain</span>
+                                </div>
+                            </div>
+
+                        </div>
+                        
+                        <div class="h-[50%] w-full p-2 flex justify-center items-center">
+                            <div *ngIf="deviceStates === null">
+                                <mat-spinner color="accent" diameter="50"></mat-spinner>
+                            </div>
+                            <span *ngIf="deviceStates !== null" class="text-6xl font-bold">
+                                {{ binaryLabel(deviceStates?.rain ?? 0) }}
+                            </span>
+                        </div>
+
+                    </div>
+
+                    <!-- Soil Moisture -->
+                    <div class="blur-box h-full w-full flex flex-col gap-2">
+                        <!-- Logo and metric name-->
+                        <div class="h-[20%] w-full">
+                            <!-- Logo -->
+                            <div class="flex">
+                                <div class="flex justify-center items-center">
+                                    <span class="text-lime-500 text-5xl material-symbols-outlined" style="font-size: 40px;">
+                                        sprinkler
+                                    </span>
+                                </div>
+                                <div class="flex justify-center items-center">
+                                    <span class="text-lg mt-0">Soil Moisture</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="h-[50%] w-full p-2 flex justify-center items-center">
+                            <!-- <span><span class="text-7xl"><b>13</b></span><span class="text-lime-500 text-4xl">%</span></span> -->
+                            <span *ngIf="backendData.moisture !== null" class="text-7xl"><b>{{backendData.moisture}}</b>
+                                <span [ngClass]="{'text-red-600' : verifyMoistureRange() === 'VH' || verifyMoistureRange() === 'VL' , 'text-lime-500' : verifyMoistureRange() !== 'VH' && verifyMoistureRange() !== 'VL'}">%</span>
+                            </span>
+                        </div>
+
+                        <div *ngIf="verifyMoistureRange() !== ''" class="h-[20%] w-full">
+                            <div *ngIf="verifyMoistureRange() === 'N'" class="flex font-bold w-full text-sm justify-center items-center text-lime-500 ">
+                                <span class="material-symbols-outlined">
+                                    verified_user
+                                </span>
+                                <span>Normal moisture range</span>
+                            </div>
+                            <div *ngIf="verifyMoistureRange() === 'VH'" class=" w-full flex font-bold justify-center items-center text-red-600 ">
+                                <span class="material-symbols-outlined">
+                                    error
+                                </span>
+                                <span>moisture is very high</span>
+                            </div>
+                            <div *ngIf="verifyMoistureRange() === 'VL'" class="w-full flex font-bold justify-center items-center text-red-600 ">
+                                <span class="material-symbols-outlined">
+                                    error
+                                </span>
+                                <span>Moisture is very low</span>
+                            </div>
+                            <div *ngIf="verifyMoistureRange() === 'L' || verifyMoistureRange() === 'H'" class="w-full font-bold flex text-sm justify-center items-center text-orange-600 ">
+                                <span class="material-symbols-outlined">
+                                    report
+                                </span>
+                                <span class="w-full">Moisture slightly out of range</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Light (0/1 or percentage) -->
+                    <div class="blur-box h-full w-full flex flex-col gap-2">
+                        <!-- Logo and metric name-->
+                        <div class="h-[20%] w-full">
+                            <!-- Logo -->
+                            <div class="flex">
+                                <div class="flex justify-center items-center">
+                                    <span class="text-lime-500 text-5xl material-symbols-outlined" style="font-size: 40px;">
+                                        brightness_6
+                                    </span>
+                                </div>
+                                <div class="flex justify-center items-center">
+                                    <span class="text-lg mt-0">Light</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="h-[50%] w-full p-2 flex justify-center items-center">
+                            <div *ngIf="backendData.light_percentage === null">
+                                <mat-spinner color="accent" diameter="50"></mat-spinner>
+                            </div>
+                            <span *ngIf="backendData.light_percentage !== null && isBinarySignal(backendData.light_percentage)" class="text-6xl font-bold">
+                                {{ binaryLabel(backendData.light_percentage) }}
+                            </span>
+                            <span *ngIf="backendData.light_percentage !== null && !isBinarySignal(backendData.light_percentage)">
+                                <span class="text-7xl"><b>{{backendData.light_percentage}}</b></span>
+                                <span [ngClass]="{'text-red-600' : verifyLightRange() === 'VH' || verifyLightRange() === 'VL' , 'text-lime-500' : verifyLightRange() !== 'VH' && verifyLightRange() !== 'VL'}" class="text-4xl">%</span>
+                            </span>
+                        </div>
+
+                        <div *ngIf="backendData.light_percentage !== null && !isBinarySignal(backendData.light_percentage) && verifyLightRange() !== ''" class="h-[20%] w-full">
+                            <div *ngIf="verifyLightRange() === 'N'" class="flex w-full text-sm justify-center font-bold  items-center text-lime-500 ">
+                                <span class="material-symbols-outlined">
+                                    verified_user
+                                </span>
+                                <span>Normal light range</span>
+                            </div>
+                            <div *ngIf="verifyLightRange() === 'VH'" class="flex justify-center font-bold items-center text-red-600 ">
+                                <span class="material-symbols-outlined">
+                                    error
+                                </span>
+                                <span>Light is very high for plant</span>
+                            </div>
+                            <div *ngIf="verifyLightRange() === 'VL'" class="flex justify-center font-bold items-center text-red-600 ">
+                                <span class="material-symbols-outlined">
+                                    error
+                                </span>
+                                <span>Light is very low for plant</span>
+                            </div>
+                            <div *ngIf="verifyLightRange() === 'L' || verifyLightRange() === 'H'" class="w-full font-bold flex text-sm justify-center items-center text-orange-600 ">
+                                <span class="material-symbols-outlined">
+                                    report
+                                </span>
+                                <span class="w-full">Light slightly out of range</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="p-2 bg-darkGrey flex flex-col rounded-md h-full w-[35%]">
+            <!-- Title && Progress && count-->
+            <div class="w-full p-2 h-[25%] flex flex-col">
+
+                <div class="flex h-[50%] w-full">
+                    <div class="flex p-2 mt-0 justify-center items-center">
+                        <span class="material-symbols-outlined text-lime-400">
+                            psychiatry
+                        </span>
+                        <span class="font-bold text-black text-xl">Tasks</span>
+                    </div>
+                    <div class="flex-grow"></div>
+
+                    <div class="flex p-2 justify-center items-center">
+                        <mat-icon (click)="openCreateTaskComponent()" class="text-lime-400 cursor-pointer" >add_circle_outline</mat-icon>
+                    </div>
+
+                </div>
+                
+                <div *ngIf="allTasks.length !== 0" class="h-[20%] w-full">
+                    <mat-progress-bar class="custom-progress-bar" mode="determinate" [value]="getPercentageOfDoneTasks()"></mat-progress-bar>
+                </div>
+                <div *ngIf="allTasks.length !== 0" class="h-[5%] w-full flex">
+                    <span class="text-black"><b>{{getPercentageOfDoneTasks()}}%</b></span>
+                    <div class="flex-grow"></div>
+                    <span class="text-black"><b>{{getAllDoneTasks()}}/{{getTasksLength()}}</b> Tasks Completed</span>
+                </div>
+
+            </div>
+
+            <div class="w-full rounded-md bg-customGrey p-2 gap-2 h-[40%] flex flex-col justify-center items-center" *ngIf="allTasks.length === 0">
+                <span class="text-3xl  font-mono text-lightGreen">No tasks are available</span>
+            </div>
+
+            <!-- Container of all tasks -->
+            <div *ngIf="allTasks.length !== 0" class="w-full p-2 gap-2 h-[75%] flex flex-col overflow-y-auto scrollbar-color">
+
+                <mat-card *ngFor="let task of allTasks" class="bg-white w-full h-auto max-h-[55%] flex flex-col items-center justify-center">
+                    <mat-card-header class="!w-full h-[40%] !p-0 flex ">
+                        <div class=" flex !w-full !h-full !p-0">
+                            <div class="flex w-full p-0">
+                                <div class="p-0 -ml-8">
+                                    <span class="text-neutral-700 text-xl p-0 font-bold">
+                                        {{ task.task_name }}
+                                    </span>
+
+                                </div>
+                                <div class="flex-grow"></div>
+                                <div class="flex p-0">
+                                    <mat-icon *ngIf="task.done" (click)="onDeleteTask(task.task_id)" class="text-red-500 text-bg cursor-pointer hover:text-red-700">
+                                        delete
+                                    </mat-icon>
+                                    <button 
+                                        [ngClass]="{'cursor-default': task.done, 'cursor-pointer' : !task.done}" 
+                                        class="circle p-0" 
+                                        [class.checked]="task.done" 
+                                        [disabled]="task.done" 
+                                        (click)="completeTask(task.task_id)">
+                                        <span *ngIf="task.done" class="material-icons">check</span>
+                                    </button>
+                                </div>
+                                
+                            </div>
+                        </div>
+                    </mat-card-header>
+
+                    <div class="flex flex-col h-[80%]">
+                        <p class="text-neutral-900">{{ task.description }}</p>
+                        <span class="flex gap-1">
+                            <p class="text-neutral-600 flex gap-2 justify-center items-center font-thin">
+                                {{ task.starting_time }} - {{task.ending_time}}
+                                <mat-icon *ngIf="isTimeEarlier(task.starting_time) && task.starting_time !== '' && task.ending_time !== ''" matTooltip="This task is behind schedule." matTooltipPosition="right" class="text-orange-400 cursor-pointer">error</mat-icon>
+                            </p>
+                            <div class="flex-grow"></div>
+                            <div>
+                                <span class="text-lime-600 font-mono text-base">{{task.plant}}</span>
+    
+                            </div>
+                        </span>                        
+                    </div>
+
+                </mat-card>
+
+            </div>
+        </div>
+        
+
+    </div>
+    
+</div>
+
+        

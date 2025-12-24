@@ -1,0 +1,139 @@
+.blur-box {
+  background-color: rgba(0, 0, 0, 0.35); /* Darker translucent overlay for readability */
+    backdrop-filter: blur(8px); /* Adjust the blur intensity */
+    border-radius: 10px; /* Rounded corners to match the style */
+    padding: 10px;
+    display: flex;
+    //justify-content: center;
+    //align-items: center;
+    color: white; /* Text color to make sure it's readable on the blurred background */
+}
+
+::ng-deep .custom-dialog-container .mat-dialog-container {
+  background-color: rgb(246 245 245) !important;
+}
+
+
+
+.material-symbols-outlined {
+  font-variation-settings:
+  'FILL' 0,
+  'wght' 400,
+  'GRAD' 0,
+  'opsz' 24,
+}
+
+::ng-deep .safe .mat-progress-bar-fill::after {
+  background-color: rgb(40, 190, 40);
+}
+::ng-deep .warning .mat-progress-bar-fill::after {
+  background-color: orange !important;
+}
+::ng-deep .danger .mat-progress-bar-fill::after {
+  background-color: red;
+}
+
+::ng-deep .warning .mat-progress-bar-buffer {
+  background: #b1b1b1;
+}
+
+::ng-deep .warning .mat-progress-bar {
+  border-radius: 2px;
+}
+
+::ng-deep .custom-progress-bar .mat-progress-bar-fill::after {
+  background-color: darkGreen;
+}
+
+::ng-deep .custom-progress-bar .mat-progress-bar-buffer {
+  background: #b1b1b1;
+}
+
+::ng-deep .custom-progress-bar .mat-progress-bar {
+  border-radius: 2px;
+}
+
+.task {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #f7f7f7;
+  padding: 10px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+}
+
+.circle {
+  width: 24px;
+  height: 24px;
+  border: 2px solid gray;
+  border-radius: 50%;
+  background-color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.circle.checked {
+  background-color: #28a745; /* Green background when checked */
+  border-color: #28a745;
+}
+
+.circle .material-icons {
+  color: white;
+  font-size: 18px;
+}
+
+.task-title {
+  font-weight: bold;
+  color: #333;
+}
+
+::ng-deep .mat-snack-bar-container {
+  top: 0 !important;
+  margin-top: 0 !important;
+  color: white;
+}
+
+::ng-deep .custom-orange-style {
+  background-color: rgb(194, 119, 20);
+  font-weight: bold;
+}
+
+::ng-deep .custom-red-style {
+  background-color: rgb(161, 21, 21);
+  font-weight: bold;
+}
+
+::ng-deep .custom-style {
+  background-color: rgb(64, 165, 64);
+}
+::ng-deep .mat-simple-snackbar-action > button {
+  color: white;
+}
+
+
+/* For WebKit Browsers (Chrome, Edge, Safari) */
+div {
+  scrollbar-width: thin; /* For Firefox */
+  scrollbar-color: gray lightgray; /* For Firefox */
+
+  /* WebKit Customization */
+}
+div::-webkit-scrollbar {
+  width: 8px; /* Width of the scrollbar */
+  height: 8px; /* Height of the horizontal scrollbar */
+}
+
+
+.scrollbar-color {
+   scrollbar-color: rgb(95, 161, 64) rgb(226, 226, 226) ;
+}
+
+// ::ng-deep .custom-dialog-container {
+//   background-color: yellow !important; /* Set your desired background color */
+//   color: black; /* Optional: Ensure text is visible */
+//   border-radius: 8px; /* Optional: Add some styling */
+// }
+
+
